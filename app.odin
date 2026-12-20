@@ -458,9 +458,9 @@ app_shutdown :: proc(app: ^App) {
     vmem.arena_destroy(&app.per_scene_arena)
     vmem.arena_destroy(&app.per_frame_arena)
 
-    mem.tracking_allocator_destroy(&app.global_track)
     mem.tracking_allocator_destroy(&app.scene_track)
     mem.tracking_allocator_destroy(&app.temp_track)
+    mem.tracking_allocator_destroy(&app.global_track)
 
     quit_profiler(&profiler)
 }
