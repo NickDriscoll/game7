@@ -194,15 +194,14 @@ float3 simple_scattering(
 
     DirectionalLight light = u_data.directional_lights[0];
     float sunview_alignment = max(0.0, dot(ray.direction, light.direction));
-    float3 fog_color = lerp(u_data.unlit_fog_color, light.color, pow(sunview_alignment, u_data.sunview_exponent));
 
     int shadow_count = 0;
-#if defined(HardwareRT)
+    #if defined(HardwareRT)
     // Ray-marched shadow term
     for (int i = 0; i < num_samples; ++i) {
         float d = (float(i) + random_offset) * march_step;
         float3 sampled_position = ray.origin + ray.direction * d;
-
+        
         Ray trace_ray = {
             sampled_position,
             light.direction
@@ -211,17 +210,17 @@ float3 simple_scattering(
             shadow_count += 1;
         }
     }
-#endif
+    #endif
     float shadow_term = 1.0 - (float(shadow_count) / num_samples);
 
     // Analytical absorption and scattering
-    // finalColor = pixelColor*exp(-distance*b) + fogColor*(1.0-exp(-distance*b));
-    float absorb_term = clamped_depth * u_data.absorb_beta;
-    float inscatter_term = clamped_depth * u_data.inscatter_beta;
-    float3 absorb_color = frag_color * exp(-(absorb_term * absorb_term));
-    float3 inscatter_color = shadow_term * light.color * (1.0 - exp(-(inscatter_term * inscatter_term)));
+    float3 BAD_FOG_COLOR = float3(0.5, 0.6, 0.7);
+    float3 be = u_data.absorb_beta;
+    float3 bi = u_data.inscatter_beta;
+    float3 extColor = float3(exp(-clamped_depth * be.x), exp(-clamped_depth * be.y), exp(-clamped_depth * be.z));
+    float3 insColor = float3(exp(-clamped_depth * bi.x), exp(-clamped_depth * bi.y), exp(-clamped_depth * bi.z));
 
-    return absorb_color + inscatter_color;
+    return frag_color*extColor + shadow_term*BAD_FOG_COLOR*(1.0 - insColor);
 }
 
 // Returns the world space position of the fragment identified

@@ -147,18 +147,12 @@ UniformBuffer :: struct {
     cloud_speed: f32,
     cloud_scale: f32,
 
+    absorb_beta: [3]f32,
     fade_to_black: f32, // [0.0,1.0]
+    inscatter_beta: [3]f32,
     fog_step_multiple: i32,
-    absorb_beta: f32,
-    inscatter_beta: f32,
 
-    unlit_fog_color: [3]f32,
     sunview_exponent: f32,
-
-
-    // lit_fog_color: [3]f32,
-    // _pad1: f32,
-
     frame_count: u64,
     fog_max_depth: f32,
     _pad2: f32,
@@ -507,9 +501,8 @@ renderer_new_scene :: proc(renderer: ^Renderer, allocator := context.allocator) 
         unis.flags -= {.BlackAndWhite}
         //unis.fade_to_black = 1.0
         unis.fog_step_multiple = 4
-        unis.absorb_beta = 0.05
-        unis.inscatter_beta = 0.005
-        unis.unlit_fog_color = {0.2, 0.2, 0.7}
+        unis.absorb_beta = {0.2, 0.2, 0.7}
+        unis.inscatter_beta = {1.0, 1.0, 1.0}
         // unis.fog_fudge = 1500.0
         unis.fog_max_depth = 250.0
         //unis.henyey_greenstein_g = 0.76
@@ -2860,12 +2853,10 @@ graphics_gui :: proc(renderer: ^Renderer, do_window: ^bool) {
 
             if imgui.CollapsingHeader("Fog settings") {
                 imgui.SliderInt("Raymarching steps (multiple of 4)", &renderer.uniforms.fog_step_multiple, 1, 16)
-                imgui.DragFloat("Absorbtion beta", &renderer.uniforms.absorb_beta, 0.001, 0.0001, 1.0)
-                imgui.DragFloat("In-scattering beta", &renderer.uniforms.inscatter_beta, 0.001, 0.0001, 1.0)
+                imgui.ColorPicker3("Absorbtion beta", &renderer.uniforms.absorb_beta)
+                imgui.ColorPicker3("In-scattering beta", &renderer.uniforms.inscatter_beta)
                 imgui.DragFloat("Sun view exponent", &renderer.uniforms.sunview_exponent, 0.2, -1.0, 16.0)
                 imgui.DragFloat("Max fog depth", &renderer.uniforms.fog_max_depth, 1.0, 0.0, 500.0)
-                imgui.ColorPicker3("Unlit color", &renderer.uniforms.unlit_fog_color)
-                //imgui.ColorPicker3("Lit color", &renderer.uniforms.lit_fog_color)
             }
 
             imgui.Separator()

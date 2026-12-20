@@ -135,16 +135,12 @@ struct UniformData {
     float cloud_speed;
     float cloud_scale;
 
+    float3 absorb_beta;
     float face_to_black;
+    float3 inscatter_beta;
     int fog_step_multiple;
-    float absorb_beta;
-    float inscatter_beta;
 
-    float3 unlit_fog_color;
     float sunview_exponent;
-    // float3 lit_fog_color;
-    // float _pad1;
-
     uint64_t frame_count;
     float fog_max_depth;
     float _pad2;
@@ -156,7 +152,6 @@ struct UniformData {
     // float beta_scale;
 
     // RaytracingAccelerationStructure.Handle tlas;
-    float3 _pad1;
 }
 
 static const float3 INWARD_FACING_CUBE[] = {
